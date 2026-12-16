@@ -1,10 +1,10 @@
-# Private release rehearsal at 82c927ff
+# Restore widget styling and update the ABCs article and shared settings
 
-Validate local bases for the private consolidated website. No publication.
+Private follow-up for the widget cascade, article wording and shared settings. No publication authorization.
 
-Website release: 2026-12-15 19:21:33 UTC · 2eb41a2c2eb4 (release build time, UTC)
+Website release: 2026-12-16 04:56:15 UTC · 4529cae3950f (release build time, UTC)
 
-Base: c66331d817ce5cbbd8338a8b868f87711a8c43c0
+Base: f5a18badf8bb0d3cc2896aa2a3da823c5cbea5c7
 
 Consumer and production tests, typechecks and builds passed.
 Source freshness check: passed.

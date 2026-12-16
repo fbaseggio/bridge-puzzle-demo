@@ -59,3 +59,7 @@
 .ds-dev-warning strong { font-size: 16px; }
 .ds-preferences [data-dev-pane] p { font-size: 12px; line-height: 1.5; }
 .ds-dev-warning p { margin: 6px 0 0; }
+
+/* Modern player Settings; legacy page preferences retain their presentation. */
+html:is([data-movie-version="2"],[data-player-ui="modern"]) .ds-preferences-panel fieldset {margin-bottom:14px}
+html:is([data-movie-version="2"],[data-player-ui="modern"]) .ds-preferences-panel input[data-zoom-number] {width:70px;padding:5px;font:inherit;border:1px solid #cbd4cf;border-radius:4px}

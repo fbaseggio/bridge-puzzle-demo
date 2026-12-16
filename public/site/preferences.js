@@ -1,20 +1,18 @@
+import {
+  CALCULATION_PATIENCE_KEY, DEFENSE_DDS_POLICY_KEY,
+  normalizeCalculationSettings, readCalculationSettings
+} from './calculationSettings.js';
+
+export { CALCULATION_PATIENCE_KEY, DEFENSE_DDS_POLICY_KEY };
 export const PREFERENCES_KEY = 'deepsqueeze.preferences.v1';
-// Separate storage protects explicit choices from older tabs rewriting the v1 record.
-export const CALCULATION_PATIENCE_KEY = 'deepsqueeze.calculationPatience.v1';
-export const DEFENSE_DDS_POLICY_KEY = 'deepsqueeze.defenseDdsPolicy.v1';
 
 export const DEFAULT_PREFERENCES = Object.freeze({
   version: 1,
   defensePolicy: 'mule',
-  defenseDdsPolicy: 'required',
+  ...normalizeCalculationSettings(),
   bindingPolicy: 'standard',
   exploreBranches: true,
   alwaysHint: false,
-  allowMoreAnalysisTime: true,
-  // New preference: old DDS defaults must not become an explicit patience choice.
-  calculationPatience: 'patient',
-  // Compatibility fields for existing calculation consumers; derived below.
-  ddsLoadingAllowance: 'patient',
   showAnalysisLog: false,
   autoplaySingletons: false,
   autoplayEw: false,
@@ -39,18 +37,13 @@ function zoomOrDefault(value) {
 
 export function normalizePreferences(value) {
   const source = value && typeof value === 'object' && value.version === 1 ? value : {};
-  const patience = ['normal','extended','patient'].includes(source.calculationPatience)
-    ? source.calculationPatience : DEFAULT_PREFERENCES.calculationPatience;
   const tableColor = source.tableColor === 'light-green' ? 'very-light' : source.tableColor;
   return {
     version: 1,
     exploreBranches: booleanOrDefault(source.exploreBranches, DEFAULT_PREFERENCES.exploreBranches),
     bindingPolicy: source.bindingPolicy === 'jrl' ? 'jrl' : 'standard',
-    defensePolicy: ['mule', 'laa', 'lta', 'random'].includes(source.defensePolicy) ? source.defensePolicy : 'mule',
-    defenseDdsPolicy: ['required', 'fallback-on-timeout', 'off'].includes(source.defenseDdsPolicy) ? source.defenseDdsPolicy : 'required',
-    calculationPatience: patience,
-    allowMoreAnalysisTime: patience !== 'normal',
-    ddsLoadingAllowance: patience,
+    defensePolicy: DEFAULT_PREFERENCES.defensePolicy,
+    ...normalizeCalculationSettings(source),
     showAnalysisLog: booleanOrDefault(source.showAnalysisLog, DEFAULT_PREFERENCES.showAnalysisLog),
     alwaysHint: booleanOrDefault(source.alwaysHint, DEFAULT_PREFERENCES.alwaysHint),
     autoplaySingletons: booleanOrDefault(source.autoplaySingletons, DEFAULT_PREFERENCES.autoplaySingletons),
@@ -66,14 +59,10 @@ function browserStorage() {
 }
 
 export function readPreferences(storage = browserStorage()) {
-  let legacy, choice, defenseDdsPolicy;
-  if (storage) {
-    try { legacy = JSON.parse(storage.getItem(PREFERENCES_KEY) || 'null'); } catch {}
-    try { choice = JSON.parse(storage.getItem(CALCULATION_PATIENCE_KEY) || 'null'); } catch {}
-    try { defenseDdsPolicy = JSON.parse(storage.getItem(DEFENSE_DDS_POLICY_KEY) || 'null'); } catch {}
-  }
-  // The old record supplies other preferences only, never a patience migration.
-  return normalizePreferences({ ...normalizePreferences(legacy), calculationPatience: choice, defenseDdsPolicy });
+  let legacy;
+  try { legacy = JSON.parse(storage?.getItem(PREFERENCES_KEY) || 'null'); } catch {}
+  // Dedicated keys preserve explicit calculation choices across older tabs' writes.
+  return { ...normalizePreferences(legacy), ...readCalculationSettings(storage ?? null) };
 }
 
 export function writePreferences(value, storage = browserStorage(), { calculationPatienceChanged = false, defenseDdsPolicyChanged = false } = {}) {
@@ -173,7 +162,7 @@ export function mountPreferencesMenu() {
     </summary>
     <div class="ds-preferences-panel">
       <section data-main-pane>
-      <div class="ds-preferences-heading"><strong>Preferences</strong><button type="button" class="ds-dev-link" data-open-dev>Dev</button></div>
+      <div class="ds-preferences-heading"><strong>Preferences</strong></div>
       <p class="ds-preferences-subtitle">Defaults for this browser</p>
       <form>
         <fieldset>
@@ -205,30 +194,12 @@ export function mountPreferencesMenu() {
         <div class="ds-preferences-actions"><button type="button" data-reset>Reset defaults</button><span data-status role="status" aria-live="polite">Stored only in this browser.</span></div>
       </form>
       </section>
-      <section data-dev-pane hidden aria-label="Developer preferences">
-        <div class="ds-preferences-heading"><strong>Developer preferences</strong><button type="button" class="ds-dev-link" data-close-dev>Back</button></div>
-        <div class="ds-dev-warning"><strong>For developers only</strong><p>These settings are not intended to be modified by users. Changing them may cause unexpected behavior.</p></div>
-        <form data-dev-form>
-          <label>Defense policy<select name="defensePolicy">
-            <option value="mule">Mule 0.9 — default</option>
-            <option value="laa">Abstract-aware (LAA)</option>
-            <option value="lta">Threat-aware (LTA) — legacy</option>
-            <option value="random">Random legal</option>
-            <option value="ddcta" disabled>DDCTA — unavailable in this build</option>
-          </select></label>
-          <p>Explorer and Random only. Applies to newly loaded positions; saved links keep their selected policy. Reloading a link with a defense setting keeps that setting.</p>
-          <p>DDS guidance still applies when available. Legacy Threat-aware requires explicit threat cards; without them, Abstract-aware is used and a notice is shown.</p>
-          <div class="ds-preferences-actions"><button type="button" data-reset-dev>Restore default policy</button><span data-dev-status role="status" aria-live="polite">Stored only in this browser.</span></div>
-        </form>
-      </section>
     </div>`;
   if (modernPlayerSettings()) {
     menu.querySelector('summary').setAttribute('aria-label', 'Open settings');
     menu.querySelector('summary').title = 'Settings';
     menu.querySelector('[data-main-pane] strong').textContent = 'Settings';
     menu.querySelector('.ds-preferences-subtitle').remove();
-    menu.querySelector('[data-dev-pane]').setAttribute('aria-label','Developer settings');
-    menu.querySelector('[data-dev-pane] strong').textContent='Developer settings';
     const mainForm=menu.querySelector('form');
     const fields=[...mainForm.querySelectorAll('fieldset')];
     const play=fields[1];play.querySelector('legend').textContent='Play';
@@ -256,28 +227,7 @@ export function mountPreferencesMenu() {
 
   const form = menu.querySelector('form');
   const status = menu.querySelector('[data-status]');
-  const devForm = menu.querySelector('[data-dev-form]');
-  const devStatus = menu.querySelector('[data-dev-status]');
-  const populate = preferences => {
-    populateForm(form, preferences);
-    devForm.elements.defensePolicy.value = preferences.defensePolicy;
-  };
-  const showDev = open => {
-    menu.querySelector('[data-main-pane]').hidden = open;
-    menu.querySelector('[data-dev-pane]').hidden = !open;
-    menu.querySelector(open ? '[data-close-dev]' : '[data-open-dev]').focus();
-  };
-  menu.querySelector('[data-open-dev]').addEventListener('click', () => showDev(true));
-  menu.querySelector('[data-close-dev]').addEventListener('click', () => showDev(false));
-  const saveDev = policy => {
-    const result = writePreferences({...readPreferences(), defensePolicy: policy});
-    populate(result.preferences);
-    dispatchPreferences(result.preferences);
-    devStatus.textContent = result.saved ? 'Saved for new positions.' : 'Preferences could not be saved.';
-  };
-  devForm.addEventListener('submit', event => event.preventDefault());
-  devForm.addEventListener('change', () => saveDev(devForm.elements.defensePolicy.value));
-  devForm.querySelector('[data-reset-dev]').addEventListener('click', () => saveDev('mule'));
+  const populate = preferences => populateForm(form, preferences);
   populate(readPreferences());
 
   const save = event => {
