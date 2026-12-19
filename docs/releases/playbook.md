@@ -1,10 +1,10 @@
-# Restore widget styling and update the ABCs article and shared settings
+# Release 2: consolidate shared bridge analysis and preserve Explorer handoffs
 
-Private follow-up for the widget cascade, article wording and shared settings. No publication authorization.
+Share binding and analysis logic across the website. Use saved source associations in caption search and Explorer. Keep Practice frame options out of Explorer links and preserve saved bookmarks.
 
-Website release: 2026-12-16 04:56:15 UTC · 4529cae3950f (release build time, UTC)
+Website release: 2026-12-19 17:09:31 UTC · b2bdafa3190f (release build time, UTC)
 
-Base: f5a18badf8bb0d3cc2896aa2a3da823c5cbea5c7
+Base: 82d5460908ae987818123ce8ae7ae3168b458ef0
 
 Consumer and production tests, typechecks and builds passed.
 Source freshness check: passed.
