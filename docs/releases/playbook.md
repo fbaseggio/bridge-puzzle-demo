@@ -1,10 +1,10 @@
-# Release 2: consolidate shared bridge analysis and preserve Explorer handoffs
+# Extend daily Squeezle through January 22, 2027
 
-Share binding and analysis logic across the website. Use saved source associations in caption search and Explorer. Keep Practice frame options out of Explorer links and preserve saved bookmarks.
+Add 30 daily puzzles starting December 24, 2026. Preserve the original 30 puzzles and Release 2 gameplay.
 
-Website release: 2026-12-19 17:09:31 UTC · b2bdafa3190f (release build time, UTC)
+Website release: 2026-12-23 01:14:25 UTC · 4331357ec1e1 (release build time, UTC)
 
-Base: 82d5460908ae987818123ce8ae7ae3168b458ef0
+Base: f21a6d6feaa7db1214a35ae90cb7c06ce5c3e7dc
 
 Consumer and production tests, typechecks and builds passed.
 Source freshness check: passed.
