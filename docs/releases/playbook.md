@@ -1,10 +1,10 @@
-# Extend daily Squeezle through January 22, 2027
+# Release 3: Explorer analysis, Squeezle compatibility and local board fonts
 
-Add 30 daily puzzles starting December 24, 2026. Preserve the original 30 puzzles and Release 2 gameplay.
+Update the reviewed website providers and Explorer analysis. Preserve all 60 scheduled puzzles and both DDS copies. Serve the board fonts and their licenses locally.
 
-Website release: 2026-12-23 01:14:25 UTC · 4331357ec1e1 (release build time, UTC)
+Website release: 2026-12-24 03:10:45 UTC · 2d5e675d20a4 (release build time, UTC)
 
-Base: f21a6d6feaa7db1214a35ae90cb7c06ce5c3e7dc
+Base: e53185db634e68de3037d0e75b245e60b7de7b0e
 
 Consumer and production tests, typechecks and builds passed.
 Source freshness check: passed.
