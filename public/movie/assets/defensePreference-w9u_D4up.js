@@ -1,0 +1,1 @@
+import"./defenseWaterfall-DaZmPvwn.js";import"./exactPosition-Dezn2cEI.js";import"./boardLayout-D9ub5BK9.js";function t(e){const o={kind:"randomLegal",ddSource:"runtime"};return{...e,policies:{E:o,W:o}}}export{t as c};

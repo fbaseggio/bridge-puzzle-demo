@@ -1,1 +1,0 @@
-import{A as n,B as e}from"./discoveryForms-CBQTkYYR.js";import"./defenseWaterfall-D-18tWYT.js";import"./exactPosition-Dezn2cEI.js";import"./boardLayout-Cd9a_fpK.js";const c={inferPositionEncapsulationDetailed:e,explainPositionInverse:n};function p(i){const o={kind:"randomLegal",ddSource:"runtime"};return{...i,policies:{E:o,W:o}}}export{c as b,p as c};
